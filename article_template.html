@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} | Adnan Qureshi</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="author" content="Mohammed Adnan Qureshi">
+  <meta name="robots" content="{{ROBOTS}}">
+  <meta name="theme-color" content="#e5e5ee">
+  <link rel="canonical" href="{{URL}}">
+
+  <meta property="og:type" content="{{OG_TYPE}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:image" content="{{IMAGE}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Adnan Qureshi">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">{{JSON_LD}}</script>
+
+  <link rel="preload" as="font" type="font/woff2" href="{{ROOT}}assets/fonts/newsreader.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{{ROOT}}assets/fonts/hanken-grotesk.woff2" crossorigin>
+  <link rel="stylesheet" href="{{ROOT}}styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e5e5ee'/><text x='16' y='23.5' text-anchor='middle' font-family='Georgia,serif' font-size='23' font-weight='600' fill='%23b81d55'>Q</text></svg>">
+  <noscript><style>@media (max-width:960px){.nav{flex-wrap:wrap}.nav .links{display:flex;flex-wrap:wrap;gap:0 18px;width:100%;order:9}.menu{display:none}}</style></noscript>
+</head>
+<body class="living reading">
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><i></i></div>
+
+<header class="nav panel" id="nav"><a class="logo" href="{{ROOT}}" aria-label="Adnan Qureshi, home"><span>MAQ</span><span>Adnan</span></a>
+<nav class="links" id="links" aria-label="Main"><a href="{{ROOT}}#about">About</a><a href="{{ROOT}}#work">What I do</a><a href="{{ROOT}}#ingredients">Ingredients</a>
+{{ARTICLES_NAV}}
+<a href="{{ROOT}}#publications">Publications</a><a href="{{ROOT}}#background">Experience</a><a class="only-phone" href="{{ROOT}}#contact">Contact</a></nav>
+<a class="btn small" href="{{ROOT}}#contact">Let’s talk</a><button class="menu" aria-expanded="false" aria-controls="links">Menu</button></header>
+
+<main id="main">
+{{CONTENT}}
+</main>
+
+<footer><p>© 2026 Mohammed Adnan Qureshi, Lubbock, TX</p>
+<p><a href="https://scholar.google.com/citations?user=lhY8R2wAAAAJ&amp;hl=en" target="_blank" rel="noopener">Scholar</a>
+<a href="https://orcid.org/0000-0003-3091-9555" target="_blank" rel="noopener">ORCID</a>
+<a href="https://www.linkedin.com/in/adnanqureshi28/" target="_blank" rel="noopener">LinkedIn</a></p></footer>
+
+<script src="{{ROOT}}article.js" defer></script>
+  <!-- Cloudflare Web Analytics: cookieless visit counts; dashboard is in the Cloudflare account -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e86707db67d74c2086809e76968afe8a"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -24,27 +24,20 @@ def make_article(**overrides: object) -> dict:
 # ── Publications ───────────────────────────────────────────────
 
 
-def test_linked_pub_renders_stretched_title_link_and_arrow() -> None:
+def test_linked_pub_opens_the_paper_in_a_new_tab() -> None:
     html = build.build_publications_html([make_article()])
-    assert 'class="pub-item has-link"' in html
-    assert '<a class="pub-link" href="https://example.org/paper" target="_blank" rel="noopener">' in html
-    assert 'class="pub-arrow"' in html
-    # The separate "View" link is gone — the whole row is the link now.
-    assert 'class="pub-doi"' not in html
+    assert '<a href="https://example.org/paper" target="_blank" rel="noopener">' in html
+    assert "(opens in a new tab)" in html
 
 
-def test_unlinked_pub_has_no_link_or_arrow() -> None:
+def test_unlinked_pub_has_no_link() -> None:
     html = build.build_publications_html([make_article(link="")])
-    assert 'class="pub-item"' in html
-    assert "has-link" not in html
-    assert "pub-link" not in html
-    assert "pub-arrow" not in html
+    assert "<h3>A study of worms</h3>" in html
+    assert "<a " not in html
 
 
-def test_zero_citations_omits_citation_span() -> None:
-    html = build.build_publications_html([make_article(citations=None)])
-    assert "pub-citations" not in html
-    assert "pub-meta" not in html
+def test_zero_citations_are_not_mentioned() -> None:
+    assert "citation" not in build.build_publications_html([make_article(citations=None)])
 
 
 def test_citation_count_pluralises() -> None:
@@ -52,9 +45,8 @@ def test_citation_count_pluralises() -> None:
     assert "8 citations<" in build.build_publications_html([make_article(citations=8)])
 
 
-def test_empty_venue_omits_venue_paragraph() -> None:
-    html = build.build_publications_html([make_article(venue="")])
-    assert "pub-venue" not in html
+def test_empty_venue_leaves_only_the_citations() -> None:
+    assert "<p>8 citations</p>" in build.build_publications_html([make_article(venue="")])
 
 
 def test_title_venue_and_link_are_escaped() -> None:
@@ -62,14 +54,24 @@ def test_title_venue_and_link_are_escaped() -> None:
         [make_article(title="Worms <b>&</b> more", venue="J & K", link='https://x.org/?a=1&b="2"')]
     )
     assert "Worms &lt;b&gt;&amp;&lt;/b&gt; more" in html
-    assert "<em>J &amp; K</em>" in html
+    assert "<p>J &amp; K · 8 citations</p>" in html
     assert 'href="https://x.org/?a=1&amp;b=&quot;2&quot;"' in html
 
 
 def test_year_is_escaped() -> None:
     html = build.build_publications_html([make_article(year="2021<script>")])
     assert "<script>" not in html
-    assert '<div class="pub-year">2021&lt;script&gt;</div>' in html
+    assert '<span class="cover-issue">2021&lt;script&gt;</span>' in html
+
+
+def test_plain_summary_species_name_and_page_range() -> None:
+    html = build.render_publications_html([
+        make_article(title="Extract helps C. elegans", plain="It <helps>.", venue="FEBS 289 (22), 7014-7037, 2022")
+    ])
+    assert "helps <em>C. elegans</em>" in html
+    assert '<p class="plain">It &lt;helps&gt;.</p>' in html
+    assert "7014–7037" in html
+    assert 'class="plain"' not in build.render_publications_html([make_article()])
 
 
 def test_authors_are_escaped_then_bolded() -> None:
@@ -101,7 +103,7 @@ def test_curated_paper_missing_from_scholar_is_still_listed() -> None:
     pubs = build.merge_curated_publications(curated, [make_article()])
     assert pubs == [{
         "title": "Brand new paper", "year": "2026", "venue": "Nature Aging",
-        "authors": "", "citations": 0, "link": "https://doi.org/10.1/x",
+        "authors": "", "citations": 0, "link": "https://doi.org/10.1/x", "plain": "",
     }]
 
 
@@ -122,21 +124,17 @@ def test_curated_list_is_not_truncated_to_eight() -> None:
     assert html.count("<li ") == 10
 
 
-# ── Metrics ────────────────────────────────────────────────────
+# ── Homepage ───────────────────────────────────────────────────
 
 
-def test_metrics_strip_has_three_groups_with_live_numbers() -> None:
-    html = build.build_metrics_html({"citations": 259}, pub_count=9)
-    assert html.count('class="metric-group"') == 3
-    for label in ("Industry", "Academic", "Federal"):
-        assert f'<span class="metric-group-label">{label}</span>' in html
-    assert 'data-target="259">259<' in html
-    assert 'data-target="9">9<' in html
-    # Counter JS depends on these hooks.
-    assert html.count('class="metric-number"') == 6
+def test_live_numbers_replace_the_ones_in_the_template() -> None:
+    html = build.fill_numbers("<dd><!--PUB_COUNT-->6</dd><dd><!--CITATIONS-->289</dd>", {"citations": 301}, 7)
+    assert html == "<dd>7</dd><dd>301</dd>"
 
 
-def test_metrics_labels_name_their_sources() -> None:
-    html = build.build_metrics_html({"citations": 275}, pub_count=6, pub_label="Peer-reviewed papers")
-    assert '<span class="metric-label">Peer-reviewed papers</span>' in html
-    assert '<span class="metric-label">Scholar citations</span>' in html
+def test_link_to_an_article_appears_only_once_it_is_published() -> None:
+    html = 'a <!--IF_ARTICLE:study--><a href="{{ARTICLE_URL}}">read</a><!--END_IF--> b'
+    assert build.link_published_articles(html, []) == "a  b"
+    assert build.link_published_articles(html, [{"slug": "other", "goes_with": ""}]) == "a  b"
+    out = build.link_published_articles(html, [{"slug": "my-post", "goes_with": "study"}])
+    assert out == 'a <a href="articles/my-post/">read</a> b'

@@ -20,3 +20,11 @@ venv/
 
 # Node
 node_modules/
+
+# Articles: unpublished drafts and the local preview (the repo is public)
+_drafts/
+_preview/
+
+# Local design comparisons and browser checks
+_design/
+.playwright-mcp/
